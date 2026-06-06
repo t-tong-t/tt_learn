@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>Selenium 拖拽测试页面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            min-height: 100vh;
+            background-color: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+        .draggable {
+            width: 200px;
+            height: 200px;
+            position: absolute;
+            cursor: move;
+            /* 提升层级，避免被遮挡 */
+            z-index: 10;
+            user-select: none;
+        }
+        #block1 {
+            background-color: red;
+            top: 10px;
+            left: 10px;
+        }
+        #block2 {
+            background-color: #3a7d85;
+            top: 10px;
+            left: 220px;
+        }
+    </style>
+</head>
+<body>
+    <div id="block1" class="draggable"></div>
+    <div id="block2" class="draggable"></div>
+
+    <script>
+        // 所有可拖拽元素
+        const draggables = document.querySelectorAll('.draggable');
+        let activeElement = null;
+        let offsetX, offsetY;
+
+        // 给每个元素绑定事件
+        draggables.forEach(block => {
+            block.addEventListener('mousedown', (e) => {
+                // 记录当前拖拽的元素
+                activeElement = block;
+                // 计算鼠标点击位置相对于元素左上角的偏移
+                offsetX = e.clientX - block.offsetLeft;
+                offsetY = e.clientY - block.offsetTop;
+                // 提升层级，让当前拖拽的元素在最上层
+                block.style.zIndex = 100;
+            });
+        });
+
+        // 鼠标移动时更新位置
+        document.addEventListener('mousemove', (e) => {
+            if (!activeElement) return;
+            // 计算新的位置，防止超出视口边界
+            let newLeft = e.clientX - offsetX;
+            let newTop = e.clientY - offsetY;
+            // 边界限制（防止拖出屏幕外）
+            const maxLeft = window.innerWidth - activeElement.offsetWidth;
+            const maxTop = window.innerHeight - activeElement.offsetHeight;
+            newLeft = Math.max(0, Math.min(newLeft, maxLeft));
+            newTop = Math.max(0, Math.min(newTop, maxTop));
+            // 更新元素位置
+            activeElement.style.left = newLeft + 'px';
+            activeElement.style.top = newTop + 'px';
+        });
+
+        // 鼠标松开时结束拖拽
+        document.addEventListener('mouseup', () => {
+            if (activeElement) {
+                activeElement.style.zIndex = 10;
+                activeElement = null;
+            }
+        });
+    </script>
+</body>
+</html>

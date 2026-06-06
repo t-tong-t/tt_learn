@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>tt问卷 - 演示</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f5f5;
+}
+
+.container {
+    width: 600px;
+    margin: 30px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+h2 {
+    text-align: center;
+}
+
+.section {
+    margin-top: 25px;
+}
+
+label {
+    display: block;
+    margin: 8px 0;
+}
+
+select, input[type="date"], input[type="file"] {
+    width: 250px;
+    padding: 5px;
+}
+
+.stars span {
+    font-size: 25px;
+    cursor: pointer;
+    color: #ccc;
+}
+
+.stars span.active {
+    color: gold;
+}
+
+button {
+    margin-top: 20px;
+    padding: 8px 20px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.file-name {
+    margin-top: 5px;
+    color: #555;
+    font-size: 14px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+    <h2>tt问卷 - 演示</h2>
+
+    <!-- ⭐ 关键：增加 enctype -->
+    <form id="surveyForm" enctype="multipart/form-data">
+
+        <!-- 单选框 -->
+        <div class="section">
+            <strong>单选框</strong>
+            <label><input type="radio" name="language" value="Python" id="lang_python"> Python</label>
+            <label><input type="radio" name="language" value="Java" id="lang_java"> Java</label>
+            <label><input type="radio" name="language" value="C++" id="lang_cpp"> C++</label>
+        </div>
+
+        <!-- 多选框 -->
+        <div class="section">
+            <strong>多选框</strong>
+            <label><input type="checkbox" name="device" value="手机" id="device_mobile"> 手机</label>
+            <label><input type="checkbox" name="device" value="电脑" id="device_pc"> 电脑</label>
+            <label><input type="checkbox" name="device" value="网页" id="device_web"> 网页</label>
+        </div>
+
+        <!-- 下拉框 -->
+        <div class="section">
+            <strong>下拉</strong><br>
+            <select name="city" id="city_select">
+                <option value="北京">北京</option>
+                <option value="上海">上海</option>
+                <option value="广州">广州</option>
+                <option value="深圳">深圳</option>
+            </select>
+        </div>
+
+        <!-- 日期 -->
+        <div class="section">
+            <strong>日期</strong><br>
+            <input type="date" id="date_picker" name="date">
+        </div>
+
+        <!-- ⭐ 上传附件 -->
+        <div class="section">
+            <strong>上传附件</strong><br>
+            <input 
+                type="file" 
+                id="file_upload" 
+                name="attachment"
+                accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
+            >
+            <div class="file-name" id="file_name_display"></div>
+        </div>
+
+        <!-- 评分 -->
+        <div class="section">
+            <strong>评价</strong>
+
+            <div>
+                <p>服务态度</p>
+                <div class="stars" id="service_rating">
+                    <span data-value="1">★</span>
+                    <span data-value="2">★</span>
+                    <span data-value="3">★</span>
+                    <span data-value="4">★</span>
+                    <span data-value="5">★</span>
+                </div>
+                <input type="hidden" name="service_score" id="service_score">
+            </div>
+
+            <div>
+                <p>发货速度</p>
+                <div class="stars" id="delivery_rating">
+                    <span data-value="1">★</span>
+                    <span data-value="2">★</span>
+                    <span data-value="3">★</span>
+                    <span data-value="4">★</span>
+                    <span data-value="5">★</span>
+                </div>
+                <input type="hidden" name="delivery_score" id="delivery_score">
+            </div>
+        </div>
+
+        <button type="submit" id="submit_btn">提交</button>
+
+    </form>
+</div>
+
+<script>
+// 星级评分逻辑
+function setupRating(containerId, inputId) {
+    const container = document.getElementById(containerId);
+    const stars = container.querySelectorAll("span");
+    const input = document.getElementById(inputId);
+
+    stars.forEach(star => {
+        star.addEventListener("click", function() {
+            const value = this.getAttribute("data-value");
+            input.value = value;
+
+            stars.forEach(s => s.classList.remove("active"));
+            for (let i = 0; i < value; i++) {
+                stars[i].classList.add("active");
+            }
+        });
+    });
+}
+
+setupRating("service_rating", "service_score");
+setupRating("delivery_rating", "delivery_score");
+
+// ⭐ 显示文件名（方便自动化断言）
+document.getElementById("file_upload").addEventListener("change", function() {
+    const fileName = this.files.length > 0 ? this.files[0].name : "";
+    document.getElementById("file_name_display").textContent = 
+        fileName ? "已选择文件: " + fileName : "";
+});
+
+// 提交事件（自动化可监听）
+document.getElementById("surveyForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    alert("表单提交成功！");
+});
+</script>
+
+</body>
+</html>

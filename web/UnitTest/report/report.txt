@@ -1,0 +1,6 @@
+test_add (UnitTest.test_testcase.Test01.test_add) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
